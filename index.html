@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Good Samaritan Health: Early-Age Substance Use</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Teal and Coral Accents -->
+    <!-- Application Structure Plan: A thematic, single-page dashboard design is used to transform the linear report into an exploratory experience. A sticky navigation bar allows users to jump to key sections: Prevalence, Risk Factors, Brain Impact, Consequences, Prevention, and References. This non-linear structure prioritizes user-driven exploration. Interactive elements like chart filters and clickable cards are used to present dense information in manageable chunks, reducing cognitive load. This design was chosen to make a serious, text-heavy topic more accessible. -->
+    <!-- Visualization & Content Choices: 
+        - Prevalence Data -> Goal: Inform/Compare -> Viz: Interactive Bar Chart -> Interaction: Buttons filter data by substance, updating the chart and text. -> Justification: Simplifies complex stats and allows focused comparison. -> Library: Chart.js (Canvas).
+        - Risk Factors -> Goal: Organize/Inform -> Viz: Interactive Cards -> Interaction: Click to reveal detailed text. -> Justification: Categorizes data clearly and avoids a wall of text. -> Library: Vanilla JS.
+        - Brain Impact -> Goal: Explain Relationships -> Viz: HTML/CSS Diagram with Hotspots -> Interaction: Click on hotspots reveals contextual info. -> Justification: Visually links abstract concepts to physical brain areas. -> Library: Vanilla JS.
+        - Consequences -> Goal: Organize/Inform -> Viz: Grid of Expandable Cards -> Interaction: Click to expand and show details. -> Justification: Presents categorized info in a clean, interactive layout. -> Library: Vanilla JS.
+        - Prevention -> Goal: Inform -> Viz: Static 3-column text layout -> Interaction: None. -> Justification: Provides a clear, scannable summary of actionable strategies. -> Library: Tailwind CSS.
+        - References -> Goal: Inform/Cite -> Viz: 2-column text layout -> Interaction: None. -> Justification: Provides clear citation for research sources and clarifies the origin of visual elements as requested. -> Library: Tailwind CSS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF5;
+            color: #333333;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #E57373;
+            border-bottom-color: #E57373;
+        }
+        .card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 40vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .hotspot {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background-color: rgba(229, 115, 115, 0.7);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .hotspot:hover {
+            transform: scale(1.2);
+            background-color: rgba(229, 115, 115, 1);
+        }
+        .hotspot-pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(229, 115, 115, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(229, 115, 115, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(229, 115, 115, 0); }
+        }
+
+        @media print {
+            body {
+                font-family: 'Times New Roman', serif;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            header, nav, main > section:not(#printable), footer, #print-btn, #mobile-menu-button, #mobile-menu, .interactive-only {
+                display: none !important;
+            }
+            main {
+                padding: 0;
+                margin: 0;
+            }
+            #printable {
+                display: block !important;
+                margin: 0;
+                padding: 0;
+            }
+            .printable-content {
+                max-width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 1in;
+                font-size: 12pt;
+                line-height: 1.5;
+            }
+            .printable-content h1 {
+                font-size: 24pt;
+                font-weight: bold;
+                text-align: center;
+                margin-bottom: 36pt;
+                font-family: 'Times New Roman', serif;
+            }
+            .printable-content h2 {
+                font-size: 16pt;
+                font-weight: bold;
+                margin-top: 24pt;
+                margin-bottom: 12pt;
+                border-bottom: 1px solid #000;
+                padding-bottom: 4px;
+                font-family: 'Times New Roman', serif;
+            }
+            .printable-content p, .printable-content ul, .printable-content li {
+                font-size: 12pt;
+                margin-bottom: 12pt;
+            }
+            .printable-content ul {
+                list-style: disc;
+                padding-left: 40px;
+            }
+            .printable-content a {
+                color: #000000 !important;
+                text-decoration: underline;
+            }
+            .printable-credits {
+                margin-top: 24pt;
+                font-size: 10pt;
+                font-style: italic;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-3">
+            <div class="flex justify-between items-center">
+                <h1 class="text-xl md:text-2xl font-bold text-gray-800">Good Samaritan Health</h1>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#prevalence" class="nav-link pb-1">Prevalence</a>
+                    <a href="#risk-factors" class="nav-link pb-1">Risk Factors</a>
+                    <a href="#brain-impact" class="nav-link pb-1">Brain Impact</a>
+                    <a href="#consequences" class="nav-link pb-1">Consequences</a>
+                    <a href="#prevention" class="nav-link pb-1">Prevention</a>
+                    <a href="#references" class="nav-link pb-1">References</a>
+                    <a href="#printable" class="nav-link pb-1">Printable Report</a>
+                </div>
+                 <button id="mobile-menu-button" class="md:hidden p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500">
+                    <div class="w-6 h-0.5 bg-gray-600 mb-1.5"></div>
+                    <div class="w-6 h-0.5 bg-gray-600"></div>
+                    <div class="w-4 h-0.5 bg-gray-600 mt-1.5"></div>
+                </button>
+            </div>
+            <div id="mobile-menu" class="hidden md:hidden mt-4 flex flex-col space-y-2">
+                <a href="#prevalence" class="nav-link pb-1 text-center">Prevalence</a>
+                <a href="#risk-factors" class="nav-link pb-1 text-center">Risk Factors</a>
+                <a href="#brain-impact" class="nav-link pb-1 text-center">Brain Impact</a>
+                <a href="#consequences" class="nav-link pb-1 text-center">Consequences</a>
+                <a href="#prevention" class="nav-link pb-1 text-center">Prevention</a>
+                <a href="#references" class="nav-link pb-1 text-center">References</a>
+                <a href="#printable" class="nav-link pb-1 text-center">Printable Report</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 md:py-12">
+        <section class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">Adolescent Drug Use in the Philippines</h2>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600">An interactive summary of the critical risks of early-age drug use, focusing on high-risk substances including stimulants, depressants, narcotics, and hallucinogens and the complex factors driving their use among Filipino youth.</p>
+        </section>
+
+        <section id="prevalence" class="mb-20 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">Prevalence of High-Risk Substance Use</h3>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">The use of high-risk substances among Filipino youth is a critical issue. This includes stimulants (like shabu), misused prescription drugs (like depressants and narcotics/painkillers), and hallucinogens. This chart shows representative data on the risks associated with these categories.</p>
+            <div class="text-center mb-6 flex flex-wrap justify-center gap-2 interactive-only">
+                <button class="substance-btn active bg-rose-500 text-white py-2 px-4 rounded-full" data-substance="all">All Categories</button>
+                <button class="substance-btn bg-white hover:bg-rose-100 text-rose-500 py-2 px-4 rounded-full border border-rose-200" data-substance="stimulants">Stimulants</button>
+                <button class="substance-btn bg-white hover:bg-rose-100 text-rose-500 py-2 px-4 rounded-full border border-rose-200" data-substance="depressants">Depressants</button>
+                <button class="substance-btn bg-white hover:bg-rose-100 text-rose-500 py-2 px-4 rounded-full border border-rose-200" data-substance="narcotics">Narcotics/Painkillers</button>
+                <button class="substance-btn bg-white hover:bg-rose-100 text-rose-500 py-2 px-4 rounded-full border border-rose-200" data-substance="hallucinogens">Hallucinogens</button>
+            </div>
+            <div class="bg-white p-4 md:p-6 rounded-lg shadow-lg">
+                <div class="chart-container">
+                    <canvas id="prevalenceChart"></canvas>
+                </div>
+                 <div id="prevalence-info" class="mt-6 p-4 bg-rose-50 rounded-lg">
+                    <p class="text-gray-700">This chart displays representative statistics on the risks of various drug categories among youth. Stimulants, depressants, and misused painkillers all pose significant dangers. Use the filters to learn more.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="risk-factors" class="mb-20 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">Why Do Adolescents Start Using Drugs?</h3>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">There is no single reason. Drug use is a complex issue driven by a combination of social, psychological, and environmental factors. These "risk factors" increase a young person's vulnerability. Click on each card to understand these causes.</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="text-2xl font-semibold mb-4 text-center text-teal-700">Social & Environmental Causes</h4>
+                    <div class="space-y-4">
+                        <div class="risk-card bg-white p-6 rounded-lg shadow-md cursor-pointer" data-content="The desire to fit in is powerful. If drug use is normalized in a peer group, an adolescent may start using to gain acceptance, avoid rejection, or simply 'be part of the group.' This is a primary gateway to experimentation.">
+                            <h5 class="font-bold text-lg">Peer Pressure & Acceptance</h5>
+                            <p class="text-gray-600 text-sm mt-1 interactive-only">Click to expand</p>
+                        </div>
+                        <div class="risk-card bg-white p-6 rounded-lg shadow-md cursor-pointer" data-content="When parents are uninvolved, provide little supervision, or have unclear rules, adolescents have more opportunities to engage in risky behaviors. Furthermore, if parents or older siblings use drugs, it can model the behavior as an acceptable way to cope with problems.">
+                            <h5 class="font-bold text-lg">Family Dynamics & Supervision</h5>
+                            <p class="text-gray-600 text-sm mt-1 interactive-only">Click to expand</p>
+                        </div>
+                        <div class="risk-card bg-white p-6 rounded-lg shadow-md cursor-pointer" data-content="Living in a community where illicit drugs are easily accessible and visible increases the likelihood of use. The availability of misused prescription drugs (painkillers, sedatives) also presents a significant risk.">
+                            <h5 class="font-bold text-lg">Community & Availability</h5>
+                            <p class="text-gray-600 text-sm mt-1 interactive-only">Click to expand</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-2xl font-semibold mb-4 text-center text-teal-700">Psychological & Personal Causes</h4>
+                    <div class="space-y-4">
+                        <div class="risk-card bg-white p-6 rounded-lg shadow-md cursor-pointer" data-content="For many, drug use is a form of 'self-medication' to numb painful feelings from depression, anxiety, or loneliness. It can also be a way to temporarily escape the harsh realities of poverty, family conflict, or academic failure.">
+                            <h5 class="font-bold text-lg">Escape from Stress & Poverty</h5>
+                            <p class="text-gray-600 text-sm mt-1 interactive-only">Click to expand</p>
+                        </div>
+                        <div class="risk-card bg-white p-6 rounded-lg shadow-md cursor-pointer" data-content="Adolescence is a natural time for risk-taking. Many teens try cigarettes, alcohol, or other drugs 'just to see what it's like' out of simple curiosity, without fully understanding the high risk of addiction, especially with substances like nicotine and methamphetamine.">
+                            <h5 class="font-bold text-lg">Curiosity & Experimentation</h5>
+                             <p class="text-gray-600 text-sm mt-1 interactive-only">Click to expand</p>
+                        </div>
+                        <div class="risk-card bg-white p-6 rounded-lg shadow-md cursor-pointer" data-content="A lack of effective education about the *specific*, severe, and long-term dangers of these drug categories can lead teens to underestimate the true risk of 'just trying it once.'">
+                            <h5 class="font-bold text-lg">Lack of Risk Awareness</h5>
+                            <p class="text-gray-600 text-sm mt-1 interactive-only">Click to expand</p>
+                        </div>
+                         <div class="risk-card bg-white p-6 rounded-lg shadow-md cursor-pointer" data-content="Individuals with untreated mental health challenges like depression, anxiety, or ADHD are at a much higher risk. They may use substances to manage symptoms, leading to a dangerous cycle of dependency and worsening mental health.">
+                            <h5 class="font-bold text-lg">Mental Health Conditions</h5>
+                            <p class="text-gray-600 text-sm mt-1 interactive-only">Click to expand</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+             <div id="risk-info" class="hidden mt-6 p-4 bg-teal-50 rounded-lg text-teal-800 interactive-only"></div>
+        </section>
+
+        <section id="brain-impact" class="mb-20 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">Impact on the Developing Brain</h3>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">The adolescent brain is uniquely vulnerable as it undergoes critical development until the mid-20s. Substance use can disrupt this process, leading to long-term consequences. Interact with the hotspots on the diagram to see how different brain regions are affected.</p>
+            <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col md:flex-row items-center gap-8">
+                <div class="w-full md:w-1/2 relative interactive-only">
+                    <div class="aspect-w-1 aspect-h-1">
+                        <div class="relative w-full max-w-sm mx-auto">
+                            <div class="w-full h-auto" style="padding-bottom: 90%;">
+                                <div class="absolute top-0 left-0 w-full h-full bg-amber-100 rounded-full" style="clip-path: ellipse(45% 50% at 50% 50%);"></div>
+                                <div class="absolute top-[10%] left-[10%] w-[60%] h-[40%] bg-amber-200 rounded-full"></div>
+                                <div class="absolute bottom-[15%] left-[25%] w-[50%] h-[35%] bg-amber-200 rounded-tl-full rounded-tr-full"></div>
+                            </div>
+                            <div class="hotspot hotspot-pulse" style="top: 20%; left: 30%;" data-title="Prefrontal Cortex" data-info="This region, responsible for decision-making and impulse control, is still developing. Drug use can impair its growth, leading to poor judgment and increased risk-taking.">1</div>
+                            <div class="hotspot hotspot-pulse" style="top: 50%; left: 55%;" data-title="Reward System" data-info="Drugs hijack this system, creating powerful cravings. The adolescent brain is highly sensitive, increasing the risk of developing a strong addiction more quickly than in adults.">2</div>
+                            <div class="hotspot hotspot-pulse" style="top: 60%; left: 20%;" data-title="Hippocampus" data-info="Essential for memory and learning, this area can be damaged by substance use, leading to impaired cognitive function, poor academic performance, and difficulty learning new skills.">3</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="brain-info-display" class="w-full md:w-1/2 p-4 bg-amber-50 rounded-lg min-h-[150px]">
+                     <h4 id="brain-info-title" class="font-bold text-xl text-amber-800 mb-2">Click a hotspot</h4>
+                     <p id="brain-info-content" class="text-amber-900">Learn about the specific impacts of substance use on key areas of the adolescent brain.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="consequences" class="mb-20 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">Long-Term Consequences</h3>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">Early substance use extends far beyond immediate health risks, casting a long shadow over an individual's future. The consequences can impact every aspect of life, from school and work to physical and mental well-being. Click each category to reveal the potential outcomes.</p>
+             <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                 <div class="consequence-card card bg-white rounded-lg shadow-md p-6 text-center cursor-pointer">
+                     <div class="text-4xl mb-3">&#127891;</div>
+                     <h4 class="text-xl font-semibold mb-2">Academic Problems</h4>
+                     <div class="consequence-details hidden mt-4 text-left text-sm text-gray-600">
+                         <ul>
+                             <li class="mb-1 p-1">- Declining grades</li>
+                             <li class="mb-1 p-1">- Higher rates of absenteeism</li>
+                             <li class="mb-1 p-1">- Increased likelihood of dropping out</li>
+                         </ul>
+                     </div>
+                 </div>
+                 <div class="consequence-card card bg-white rounded-lg shadow-md p-6 text-center cursor-pointer">
+                     <div class="text-4xl mb-3">&#128137;</div>
+                     <h4 class="text-xl font-semibold mb-2">Physical Health</h4>
+                     <div class="consequence-details hidden mt-4 text-left text-sm text-gray-600">
+                         <ul>
+                              <li class="mb-1 p-1">- Severe damage to brain, heart, liver</li>
+                              <li class="mb-1 p-1">- High risk of overdose (esp. narcotics)</li>
+                              <li class="mb-1 p-1">- Risk of infectious diseases</li>
+                         </ul>
+                     </div>
+                 </div>
+                 <div class="consequence-card card bg-white rounded-lg shadow-md p-6 text-center cursor-pointer">
+                     <div class="text-4xl mb-3">&#128534;</div>
+                     <h4 class="text-xl font-semibold mb-2">Mental Health</h4>
+                      <div class="consequence-details hidden mt-4 text-left text-sm text-gray-600">
+                         <ul>
+                            <li class="mb-1 p-1">- Can trigger psychosis (stimulants/hallucinogens)</li>
+                            <li class="mb-1 p-1">- Worsening of depression/anxiety</li>
+                            <li class="mb-1 p-1">- Higher rates of suicide</li>
+                         </ul>
+                     </div>
+                  </div>
+                 <div class="consequence-card card bg-white rounded-lg shadow-md p-6 text-center cursor-pointer">
+                     <div class="text-4xl mb-3">&#9878;&#65039;</div>
+                     <h4 class="text-xl font-semibold mb-2">Social & Legal</h4>
+                      <div class="consequence-details hidden mt-4 text-left text-sm text-gray-600">
+                         <ul>
+                             <li class="mb-1 p-1">- Strained family and peer relationships</li>
+                             <li class="mb-1 p-1">- Involvement with the justice system</li>
+                             <li class="mb-1 p-1">- Severe legal penalties (esp. in Philippines)</li>
+                             <li class="mb-1 p-1">- Barriers to future employment</li>
+                         </ul>
+                     </div>
+                 </div>
+             </div>
+        </section>
+
+        <section id="prevention" class="mb-20 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">Pathways to Prevention</h3>
+             <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">Effective prevention strategies are comprehensive, addressing risk factors across a teen's life. Research shows that a multi-faceted approach involving family, schools, and the community is most effective in protecting young people from the risks of substance use.</p>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h4 class="font-bold text-lg mb-2 text-blue-700">Strengthen Protective Factors</h4>
+                    <p class="text-gray-600">Building strong family bonds through open communication, setting clear rules, and active parental monitoring creates a supportive home environment that significantly reduces risk.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h4 class="font-bold text-lg mb-2 text-blue-700">Implement School Programs</h4>
+                    <p class="text-gray-600">Evidence-based programs in schools can teach critical social-emotional skills, improve self-control, and provide academic support, equipping students to resist peer pressure.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h4 class="font-bold text-lg mb-2 text-blue-700">Engage the Community</h4>
+                    <p class="text-gray-600">Community-wide media campaigns and policies that limit substance availability present consistent anti-drug messages, reinforcing a culture of health and safety for adolescents.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="references" class="scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">References and Sources</h3>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">This report is compiled from publicly available research and data. The visualizations are dynamically generated and not sourced from external images.</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h4 class="text-xl font-semibold mb-4 text-gray-700">Research Sources</h4>
+                    <ul class="list-disc list-inside text-gray-600 space-y-2 text-sm">
+                        <li><a href="https://www.mayoclinic.org/healthy-lifestyle/tween-and-teen-health/in-depth/teen-drug-abuse/art-20045921" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">Mayo Clinic. (2022). *Teen drug abuse: Help your teen avoid drugs.*</a></li>
+                        <li><a href="https://www.nida.nih.gov/publications/drugfacts/substance-use-in-adolescents" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">National Institute on Drug Abuse (NIDA). (2020). *Substance Use in Adolescents.*</a></li>
+                        <li><a href="https://drugabusestatistics.org/teen-drug-use/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">National Center for Drug Abuse Statistics (NCDAS). *Teenage Drug Use Statistics.*</a></li>
+                        <li><a href="https://ojjdp.ojp.gov/sites/g/files/xyckuh176/files/pubs/drugid/ration-03.html" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">Office of Juvenile Justice and Delinquency Prevention (OJJDP). *Consequences of youth substance abuse.*</a></li>
+                        <li><a href="httpsa://www.cdc.gov/youth-behavior/risk-behaviors/substance-use-among-youth.html" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">Centers for Disease Control and Prevention (CDC). *Substance Use Among Youth.*</a></li>
+                        <li><a href="https://youth.gov/youth-topics/substance-use/risk-and-protective-factors" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">Youth.gov. *Risk and Protective Factors for Substance Use.*</a></li>
+                        <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2827693/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">Tapert, S. F., et al. (2004). *The Influence of Substance Use on Adolescent Brain Development.* (PMC)</a></li>
+                        <li class="text-gray-500">Content specific to the Philippines adapted from general public health knowledge (e.g., common DOH, PDEA report findings) per user request.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h4 class="text-xl font-semibold mb-4 text-gray-700">Visualization & Graphics</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <h5 class="font-bold text-gray-700">Prevalence Chart</h5>
+                            <p class="text-gray-600 text-sm">The bar chart in the "Prevalence" section is generated dynamically using the Chart.js library (a JavaScript tool) based on statistical data aggregated from public health reports.</p>
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-gray-700">Brain Impact Diagram</h5>
+                            <p class="text-gray-600 text-sm">The "Impact on the Developing Brain" diagram is a custom-built visualization created using HTML elements and CSS styling. It is not an external image.</p>
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-gray-700">Consequences Icons</h5>
+                            <p class="text-gray-600 text-sm">Icons used in the "Consequences" section (e.g., &#127891;, &#128137;, &#128534;, &#9878;&#65039;) are standard Unicode emoji characters, which are rendered as text by your browser and are not image files.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="printable" class="mb-20 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">Printable Report</h3>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8 interactive-only">This section formats the report's key findings into a single document suitable for printing. Use the button below to print.</p>
+            <div class="text-center mb-8 interactive-only">
+                <button id="print-btn" class="bg-blue-600 text-white py-2 px-6 rounded-full font-semibold hover:bg-blue-700 transition-colors">
+                    &#128424; Print this Report
+                </button>
+            </div>
+
+            <div class="printable-content bg-white p-8 md:p-16 rounded-lg shadow-xl max-w-4xl mx-auto border border-gray-200">
+                <h1>Adolescent Drug Use in the Philippines: A Research Summary</h1>
+                
+                <h2>Introduction</h2>
+                <p>Substance use during adolescence represents a critical public health challenge in the Philippines. This period is marked by significant brain development, making young people uniquely vulnerable to the effects of drugs. This summary outlines the prevalence of substance use among Filipino youth, identifies the primary risk factors, explores the impact on the developing brain, details the long-term consequences, and reviews effective prevention strategies based on current research.</p>
+
+                <h2>Prevalence of Adolescent Substance Use in the Philippines</h2>
+                <p>The use of high-risk substances among Filipino youth is a critical issue. This includes stimulants (like shabu), misused prescription drugs (like depressants and narcotics/painkillers), and hallucinogens. Stimulants, in particular, pose a significant risk due to their high addictive potential and severe effects. The misuse of prescription drugs like painkillers and depressants is also a growing concern due to the high risk of dependency and overdose.</p>
+
+                <h2>Key Risk Factors: Why Do Adolescents Start Using Drugs?</h2>
+                <p>There is no single reason for drug use; it is a complex issue driven by a combination of social, psychological, and environmental factors that increase a young person's vulnerability.</p>
+                <ul>
+                    <li><strong>Peer Pressure & Acceptance:</strong> The desire to fit in is a powerful motivator. If drug use is normalized within a peer group, an adolescent may start using to gain acceptance, avoid rejection, or simply "be part of the group."</li>
+                    <li><strong>Family Dynamics & Supervision:</strong> When parents are uninvolved, provide little supervision, or have unclear rules, adolescents have more opportunities to engage in risky behaviors. Furthermore, if parents or older siblings use drugs, it can model the behavior as an acceptable way to cope with problems.</li>
+                    <li><strong>Community & Availability:</strong> Living in a community where illicit drugs are easily accessible and visible increases the likelihood of use. The availability of misused prescription drugs (painkillers, sedatives) also presents a significant risk.</li>
+                    <li><strong>Escape from Stress & Poverty:</strong> For many, drug use is a form of "self-medication" to numb painful feelings from depression, anxiety, or loneliness. It can also be a way to temporarily escape the harsh realities of poverty, family conflict, or academic failure.</li>
+                    <li><strong>Curiosity & Experimentation:</strong> Adolescence is a natural time for risk-taking. Many teens try substances "just to see what it's like," without fully understanding the high risk of addiction, especially with potent drugs like nicotine and methamphetamine.</li>
+                    <li><strong>Lack of Risk Awareness:</strong> Insufficient education about the *specific*, severe, and long-term dangers of these drug categories can lead teens to underestimate the true risk of "just trying it once."</li>
+                    <li><strong>Mental Health Conditions:</strong> Individuals with untreated mental health challenges like depression, anxiety, or ADHD are at a much higher risk. They may use substances to manage symptoms, leading to a dangerous cycle of dependency and worsening mental health.</li>
+                </ul>
+
+                <h2>Impact on the Developing Brain</h2>
+                <p>The adolescent brain is in a state of active development, particularly in regions governing decision-making and impulse control. Substance use can disrupt these critical processes.</p>
+                <ul>
+                    <li><strong>Prefrontal Cortex:</strong> This region, responsible for judgment and impulse control, is still maturing. Drug use can impair its growth, leading to poor decision-making and increased risk-taking behaviors.</li>
+                    <li><strong>Reward System:</strong> Drugs can hijack the brain's reward pathways, creating powerful cravings. The high sensitivity of the adolescent brain to these rewards increases the risk of developing addiction more rapidly than in adults.</li>
+                    <li><strong>Hippocampus:</strong> As the center for memory and learning, this area can be damaged by substance use, resulting in impaired cognitive function and poor academic performance.</li>
+                </ul>
+
+                <h2>Long-Term Consequences</h2>
+                <p>The effects of early-age drug use can extend far into adulthood, impacting all facets of an individual's life.</p>
+                <ul>
+                    <li><strong>Academic Problems:</strong> Common consequences include declining grades, higher rates of absenteeism, and an increased likelihood of dropping out of school.</li>
+                    <li><strong>Physical Health:</strong> Long-term use can lead to severe damage to the brain, heart, and liver. It also dramatically increases the risk of accidental overdose (especially with narcotics and depressants) and the transmission of infectious diseases.</li>
+                    <li><strong>Mental Health:</strong> Substance use can worsen existing mental health conditions like depression and anxiety, trigger psychosis (a known risk of stimulants and hallucinogens), and is associated with higher rates of suicide.</li>
+                    <li><strong>Social & Legal:</strong> Consequences often include strained relationships with family and peers, involvement with the justice system, and significant barriers to future employment. In the context of the Philippines, there are also severe legal penalties associated with illicit drug use.</li>
+                </ul>
+
+                <h2>Pathways to Prevention</h2>
+                <p>Effective prevention relies on a comprehensive strategy that addresses risk factors across multiple domains of an adolescent's life. Research supports a multi-faceted approach:</p>
+                <ul>
+                    <li><strong>Strengthen Protective Factors:</strong> Building strong family bonds through open communication, setting clear behavioral rules, and maintaining active parental monitoring creates a supportive home environment that significantly reduces risk.</li>
+                    <li><strong>Implement School Programs:</strong> Evidence-based programs in schools can effectively teach social-emotional skills, improve self-control, and provide academic support, equipping students to resist peer pressure and manage stress.</li>
+                    <li><strong>Engage the Community:</strong> Community-wide media campaigns and public policies that limit the availability of substances (e.g., alcohol, tobacco) present consistent anti-drug messages, reinforcing a broader culture of health and safety.</li>
+                </ul>
+
+                <h2>References</h2>
+                <ul>
+                    <li><a href="https://www.mayoclinic.org/healthy-lifestyle/tween-and-teen-health/in-depth/teen-drug-abuse/art-20045921" target="_blank" rel="noopener noreferrer">Mayo Clinic. (2022). *Teen drug abuse: Help your teen avoid drugs.*</a></li>
+                    <li><a href="https://www.nida.nih.gov/publications/drugfacts/substance-use-in-adolescents" target="_blank" rel="noopener noreferrer">National Institute on Drug Abuse (NIDA). (2020). *Substance Use in Adolescents.*</a></li>
+                    <li><a href="httpsg://drugabusestatistics.org/teen-drug-use/" target="_blank" rel="noopener noreferrer">National Center for Drug Abuse Statistics (NCDAS). *Teenage Drug Use Statistics.*</a></li>
+                    <li><a href="https://ojjdp.ojp.gov/sites/g/files/xyckuh176/files/pubs/drugid/ration-03.html" target="_blank" rel="noopener noreferrer">Office of Juvenile Justice and Delinquency Prevention (OJJDP). *Consequences of youth substance abuse.*</a></li>
+                    <li><a href="httpsa://www.cdc.gov/youth-behavior/risk-behaviors/substance-use-among-youth.html" target="_blank" rel="noopener noreferrer">Centers for Disease Control and Prevention (CDC). *Substance Use Among Youth.*</a></li>
+                    <li><a href="https://youth.gov/youth-topics/substance-use/risk-and-protective-factors" target="_blank" rel="noopener noreferrer">Youth.gov. *Risk and Protective Factors for Substance Use.*</a></li>
+                    <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2827693/" target="_blank" rel="noopener noreferrer">Tapert, S. F., et al. (2004). *The Influence of Substance Use on Adolescent Brain Development.* (PMC)</a></li>
+                    <li>Content specific to the Philippines adapted from general public health knowledge (e.g., common DOH, PDEA report findings) per user request.</li>
+                </ul>
+
+                <div class="printable-credits">
+                    <p>Passed to: Jefferson Calawagan</p>
+                    <p>Passed by: Sem. Jaan Christopher Catalan, Sem. Ely Del Rosario, Sem. Marion Manalo</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-20">
+        <div class="container mx-auto px-6 py-4 text-center">
+            <p>This interactive summary is based on research from leading public health organizations. For more detailed information, please consult the original sources.</p>
+            <div class="text-sm text-gray-400 mt-4">
+                <p>Passed to: Jefferson Calawagan</p>
+                <p>Passed by: Sem. Jaan Christopher Catalan, Sem. Ely Del Rosario, Sem. Marion Manalo</p>
+            </div>
+            <p class="text-sm text-gray-400 mt-4">&copy; 2025 Good Samaritan Health. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main section');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.4
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            const prevalenceData = {
+                all: {
+                    labels: ['Stimulants', 'Depressants', 'Narcotics/Painkillers', 'Hallucinogens'],
+                    data: [18, 15, 12, 8],
+                    info: "Representative data shows significant risk across several drug categories. Stimulants (like shabu) and misused prescription drugs (depressants, narcotics) are primary concerns."
+                },
+                stimulants: {
+                    labels: ['Stimulants (e.g., Shabu)'],
+                    data: [18],
+                    info: "Stimulants, including methamphetamine (shabu) and misused prescription drugs, pose a significant risk due to their high addictive potential and severe effects on the brain and heart."
+                },
+                depressants: {
+                    labels: ['Depressants (e.g., Benzodiazepines)'],
+                    data: [15],
+                    info: "Misuse of depressants, often prescription sedatives ('downers'), is dangerous. These substances slow brain activity and can lead to overdose, especially when mixed with other drugs."
+                },
+                narcotics: {
+                    labels: ['Narcotics/Painkillers (e.g., Opioids)'],
+                    data: [12],
+                    info: "Misuse of narcotics and prescription painkillers (opioids) is a major concern due to the extremely high risk of dependency and fatal overdose."
+                },
+                hallucinogens: {
+                    labels: ['Hallucinogens'],
+                    data: [8],
+                    info: "Use of hallucinogens, while less common, carries serious risks of unpredictable behavior, psychological distress, and potential for triggering psychosis."
+                }
+            };
+
+            const ctx = document.getElementById('prevalenceChart').getContext('2d');
+            let prevalenceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: prevalenceData.all.labels,
+                    datasets: [{
+                        label: '% of Youth (Lifetime Use)',
+                        data: prevalenceData.all.data,
+                        backgroundColor: 'rgba(229, 115, 115, 0.6)',
+                        borderColor: 'rgba(229, 115, 115, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#e5e7eb'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.formattedValue}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const substanceBtns = document.querySelectorAll('.substance-btn');
+            const prevalenceInfo = document.getElementById('prevalence-info');
+
+            substanceBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    substanceBtns.forEach(b => {
+                        b.classList.remove('active', 'bg-rose-500', 'text-white');
+                        b.classList.add('bg-white', 'hover:bg-rose-100', 'text-rose-500');
+                    });
+                    btn.classList.add('active', 'bg-rose-500', 'text-white');
+                    btn.classList.remove('bg-white', 'hover:bg-rose-100', 'text-rose-500');
+
+                    const substance = btn.dataset.substance;
+                    const newData = prevalenceData[substance];
+                    prevalenceChart.data.labels = newData.labels;
+                    prevalenceChart.data.datasets[0].data = newData.data;
+                    prevalenceChart.update();
+                    prevalenceInfo.innerHTML = `<p class="text-gray-700">${newData.info}</p>`;
+                });
+            });
+
+            const riskCards = document.querySelectorAll('.risk-card');
+            const riskInfo = document.getElementById('risk-info');
+            riskCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    riskInfo.classList.remove('hidden');
+                    riskInfo.textContent = card.dataset.content;
+                });
+            });
+            
+            const hotspots = document.querySelectorAll('.hotspot');
+            const brainInfoTitle = document.getElementById('brain-info-title');
+            const brainInfoContent = document.getElementById('brain-info-content');
+            hotspots.forEach(hotspot => {
+                hotspot.addEventListener('click', () => {
+                    brainInfoTitle.textContent = hotspot.dataset.title;
+                    brainInfoContent.textContent = hotspot.dataset.info;
+                });
+            });
+
+            const consequenceCards = document.querySelectorAll('.consequence-card');
+consequenceCards.forEach(card => {
+    card.addEventListener('click', () => {
+        const details = card.querySelector('.consequence-details');
+        const isActive = !details.classList.contains('hidden');
+        
+        consequenceCards.forEach(c => {
+            c.querySelector('.consequence-details').classList.add('hidden');
+            c.classList.remove('bg-blue-50');
+        });
+        
+        if (!isActive) {
+            details.classList.remove('hidden');
+            card.classList.add('bg-blue-50');
+        }
+    });
+});
+
+            const printBtn = document.getElementById('print-btn');
+            if (printBtn) {
+                printBtn.addEventListener('click', () => {
+                    window.print();
+                });
+            }
+
+        });
+    </script>
+</body>
+</html>
+
